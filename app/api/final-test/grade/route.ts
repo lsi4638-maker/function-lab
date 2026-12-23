@@ -34,11 +34,16 @@ export async function POST(request: Request) {
 
   const graded = gradeFinalTestSubmission(validation);
   const saveOutcome = await saveResultToGoogleSheets({
+    submittedAt: graded.response.submittedAtKst,
     name: validation.studentName,
     studentId: validation.studentId,
+    department: validation.department,
     correctAnswers: graded.correctAnswersOneBased,
     selectedAnswers: graded.selectedAnswersOneBased,
+    questionScores: graded.questionScores,
     finalScore: graded.response.score,
+    praiseComment1: validation.praiseComment1,
+    praiseComment2: validation.praiseComment2,
   });
 
   if (!saveOutcome.ok) {

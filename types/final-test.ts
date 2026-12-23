@@ -19,7 +19,10 @@ export interface PublicQuizQuestion {
 export interface FinalTestSubmissionRequest {
   studentName: string;
   studentId: string;
+  department: string;
   answers: Record<string, number>;
+  praiseComment1: string;
+  praiseComment2: string;
 }
 
 export interface GradedQuestionResult {
@@ -49,22 +52,32 @@ export interface GradedQuestionResult {
  */
 export interface AppsScriptSubmitPayload {
   writeKey: string;
+  submittedAt: string;
   name: string;
   studentId: string;
+  department: string;
   correctAnswers: number[];
   selectedAnswers: number[];
+  questionScores: number[];
   finalScore: number;
+  praiseComment1: string;
+  praiseComment2: string;
 }
 
 export interface FinalTestGradingResponse {
   submittedAt: string;
+  submittedAtKst: string;
   studentName: string;
   studentId: string;
+  department: string;
   score: number;
   maxScore: number;
   pointsPerQuestion: number;
   correctCount: number;
   totalQuestions: number;
+  questionScores: number[];
+  praiseComment1: string;
+  praiseComment2: string;
   results: GradedQuestionResult[];
   sheetSaved: boolean;
   notice: string;

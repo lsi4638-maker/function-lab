@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { LearningShell } from "@/components/layout/LearningShell";
@@ -35,7 +36,17 @@ export async function generateMetadata({
   };
 }
 
-export default async function LearnLessonPage({
+type LessonParams = Promise<{ lessonId: string }>;
+
+export default function LearnLessonPage({ params }: { params: LessonParams }) {
+  return (
+    <Suspense fallback={<p className="learning-content" role="status">실험을 준비하는 중…</p>}>
+      <LessonContent params={params} />
+    </Suspense>
+  );
+}
+
+async function LessonContent({
   params,
 }: {
   params: Promise<{ lessonId: string }>;

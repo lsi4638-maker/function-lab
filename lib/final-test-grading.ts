@@ -54,7 +54,10 @@ export interface ValidationSuccess {
   ok: true;
   studentName: string;
   studentId: string;
+  department: string;
   answers: Record<string, number>;
+  praiseComment1: string;
+  praiseComment2: string;
 }
 
 export function validateFinalTestPayload(
@@ -73,6 +76,12 @@ export function validateFinalTestPayload(
     typeof body.studentName === "string" ? body.studentName.trim() : "";
   const studentId =
     typeof body.studentId === "string" ? body.studentId.trim() : "";
+  const department =
+    typeof body.department === "string" ? body.department.trim() : "";
+  const praiseComment1 =
+    typeof body.praiseComment1 === "string" ? body.praiseComment1.trim() : "";
+  const praiseComment2 =
+    typeof body.praiseComment2 === "string" ? body.praiseComment2.trim() : "";
 
   const missingFields: string[] = [];
   if (!studentName) {
@@ -80,6 +89,9 @@ export function validateFinalTestPayload(
   }
   if (!studentId) {
     missingFields.push("studentId");
+  }
+  if (!department) {
+    missingFields.push("department");
   }
 
   const rawAnswers =
@@ -108,14 +120,23 @@ export function validateFinalTestPayload(
   if (unansweredNumbers.length > 0) {
     missingFields.push("answers");
   }
+  if (!praiseComment1) {
+    missingFields.push("praiseComment1");
+  }
+  if (!praiseComment2) {
+    missingFields.push("praiseComment2");
+  }
 
   if (missingFields.length > 0) {
     const messages: string[] = [];
     if (!studentName) messages.push("이름");
     if (!studentId) messages.push("학번");
+    if (!department) messages.push("학과");
     if (unansweredNumbers.length > 0) {
       messages.push(`${unansweredNumbers.join(", ")}번 문항 답안`);
     }
+    if (!praiseComment1) messages.push("칭찬 코멘트 1");
+    if (!praiseComment2) messages.push("칭찬 코멘트 2");
 
     return {
       ok: false,
@@ -128,7 +149,10 @@ export function validateFinalTestPayload(
     ok: true,
     studentName,
     studentId,
+    department,
     answers: parsedAnswers,
+    praiseComment1,
+    praiseComment2,
   };
 }
 
@@ -136,17 +160,35 @@ export interface InternalGradedSubmission {
   response: FinalTestGradingResponse;
   correctAnswersOneBased: number[];
   selectedAnswersOneBased: number[];
+  questionScores: number[];
+}
+
+function formatKstDateTime(date: Date): string {
+  const formatter = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Asia/Seoul",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false,
+  });
+  return formatter.format(date);
 }
 
 export function gradeFinalTestSubmission(
   input: ValidationSuccess
 ): InternalGradedSubmission {
-  const submittedAt = new Date().toISOString();
+  const now = new Date();
+  const submittedAt = now.toISOString();
+  const submittedAtKst = formatKstDateTime(now);
   let score = 0;
   let correctCount = 0;
 
   const correctAnswersOneBased: number[] = [];
   const selectedAnswersOneBased: number[] = [];
+  const questionScores: number[] = [];
 
   const results: GradedQuestionResult[] = PUBLIC_FINAL_TEST_QUESTIONS.map(
     (question) => {
@@ -165,6 +207,7 @@ export function gradeFinalTestSubmission(
       // 0~3 인덱스를 Google Apps Script 요구 형식(1~4 정수)으로 변환합니다.
       correctAnswersOneBased.push(answerEntry.correctOptionIndex + 1);
       selectedAnswersOneBased.push(selectedOptionIndex + 1);
+      questionScores.push(pointsEarned);
 
       return {
         questionId: question.id,
@@ -192,18 +235,24 @@ export function gradeFinalTestSubmission(
   return {
     response: {
       submittedAt,
+      submittedAtKst,
       studentName: input.studentName,
       studentId: String(input.studentId),
+      department: input.department,
       score,
       maxScore: MAX_FINAL_TEST_SCORE,
       pointsPerQuestion: POINTS_PER_QUESTION,
       correctCount,
       totalQuestions: TOTAL_QUESTIONS,
+      questionScores,
+      praiseComment1: input.praiseComment1,
+      praiseComment2: input.praiseComment2,
       results,
       sheetSaved: true,
       notice: "평가 결과가 Google Sheets에 저장되었습니다.",
     },
     correctAnswersOneBased,
     selectedAnswersOneBased,
+    questionScores,
   };
 }

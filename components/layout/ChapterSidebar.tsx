@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CURRICULUM_ITEMS } from "@/data/curriculum";
 import {
   CheckIcon,
@@ -25,6 +25,13 @@ export function ChapterSidebar({
   const { completedSet, completedCount, totalCount, resetProgress } =
     useLearningProgress();
   const [confirmReset, setConfirmReset] = useState(false);
+  const dialogRef = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (isMobileOpen && dialog && !dialog.open) dialog.showModal();
+    if (!isMobileOpen && dialog?.open) dialog.close();
+  }, [isMobileOpen]);
 
   const handleReset = () => {
     if (!confirmReset) {
@@ -37,7 +44,7 @@ export function ChapterSidebar({
 
   const sidebarContent = (
     <div className="flex h-full flex-col justify-between bg-slate-50/70">
-      <div className="overflow-y-auto px-4 py-5">
+      <div className="overflow-y-auto px-3 py-3">
         <div className="mb-5">
           <Link
             href="/"
@@ -53,7 +60,7 @@ export function ChapterSidebar({
                 !activeLessonId ? "text-blue-600" : "text-slate-500"
               }`}
             />
-            <span>학습 개요 (메인)</span>
+            <span>학습 개요</span>
           </Link>
         </div>
 
@@ -175,39 +182,29 @@ export function ChapterSidebar({
   );
 
   return (
-    <>
-      {/* 데스크톱 고정 좌측 사이드바 */}
-      <aside className="hidden w-72 shrink-0 border-r border-slate-200 lg:block">
-        <div className="sticky top-16 h-[calc(100vh-4rem)]">{sidebarContent}</div>
-      </aside>
-
-      {/* 모바일 드로어 사이드바 */}
-      {isMobileOpen && (
-        <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="학습 목차 메뉴">
-          <div
-            className="fixed inset-0 bg-slate-900/40"
+    <dialog
+      ref={dialogRef}
+      className="course-drawer"
+      aria-label="학습 목차"
+      onClose={onCloseMobile}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onCloseMobile();
+      }}
+    >
+      <div className="course-drawer-inner">
+        <div className="flex h-16 shrink-0 items-center justify-between border-b border-violet-100 px-4">
+          <span className="font-bold text-violet-950">학습 목차</span>
+          <button
+            type="button"
             onClick={onCloseMobile}
-            aria-hidden="true"
-          />
-          <aside className="fixed inset-y-0 left-0 z-50 flex w-72 max-w-[85vw] flex-col border-r border-slate-200 bg-white shadow-lg">
-            <div className="flex h-16 items-center justify-between border-b border-slate-200 px-4">
-              <span className="text-sm font-bold text-blue-950">
-                Function Lab 목차
-              </span>
-              <button
-                type="button"
-                onClick={onCloseMobile}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-                aria-label="목차 메뉴 닫기"
-              >
-                <CloseIcon className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="flex-1 overflow-hidden">{sidebarContent}</div>
-          </aside>
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-violet-100 text-violet-950"
+            aria-label="목차 메뉴 닫기"
+          >
+            <CloseIcon className="h-4 w-4" />
+          </button>
         </div>
-      )}
-    </>
+        <div className="min-h-0 flex-1">{sidebarContent}</div>
+      </div>
+    </dialog>
   );
 }
-

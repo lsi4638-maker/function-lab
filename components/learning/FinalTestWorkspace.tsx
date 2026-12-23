@@ -51,6 +51,9 @@ export function FinalTestWorkspace({ lesson }: FinalTestWorkspaceProps) {
 
   const [studentName, setStudentName] = useState("");
   const [studentId, setStudentId] = useState("");
+  const [department, setDepartment] = useState("");
+  const [praiseComment1, setPraiseComment1] = useState("");
+  const [praiseComment2, setPraiseComment2] = useState("");
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [validationError, setValidationError] = useState<string | null>(null);
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
@@ -77,12 +80,15 @@ export function FinalTestWorkspace({ lesson }: FinalTestWorkspaceProps) {
   const missingItems: string[] = [];
   if (!studentName.trim()) missingItems.push("이름");
   if (!studentId.trim()) missingItems.push("학번");
+  if (!department.trim()) missingItems.push("학과");
   const unansweredNumbers = PUBLIC_FINAL_TEST_QUESTIONS.filter(
     (q) => typeof answers[q.id] !== "number"
   ).map((q) => q.number);
   if (unansweredNumbers.length > 0) {
     missingItems.push(`${unansweredNumbers.join(", ")}번 문항 답안`);
   }
+  if (!praiseComment1.trim()) missingItems.push("칭찬 코멘트 1");
+  if (!praiseComment2.trim()) missingItems.push("칭찬 코멘트 2");
   const canOpenConfirm = missingItems.length === 0;
 
   const handleSelectOption = (questionId: string, optionIndex: number) => {
@@ -130,7 +136,10 @@ export function FinalTestWorkspace({ lesson }: FinalTestWorkspaceProps) {
         body: JSON.stringify({
           studentName: studentName.trim(),
           studentId: studentId.trim(),
+          department: department.trim(),
           answers,
+          praiseComment1: praiseComment1.trim(),
+          praiseComment2: praiseComment2.trim(),
         }),
       });
 
@@ -266,11 +275,11 @@ export function FinalTestWorkspace({ lesson }: FinalTestWorkspaceProps) {
                   서버 채점 완료
                 </span>
                 <h2 className="text-xl font-bold text-blue-950 sm:text-2xl">
-                  {gradingResult.studentName} ({gradingResult.studentId}) 님의
-                  평가 결과
+                  {gradingResult.studentName} ({gradingResult.studentId} ·{" "}
+                  {gradingResult.department}) 님의 평가 결과
                 </h2>
                 <p className="text-xs text-slate-500 sm:text-sm">
-                  제출 시각: {formatKoreanTimestamp(gradingResult.submittedAt)}
+                  제출 일시 (KST): {gradingResult.submittedAtKst || formatKoreanTimestamp(gradingResult.submittedAt)}
                 </p>
               </div>
 
@@ -291,7 +300,22 @@ export function FinalTestWorkspace({ lesson }: FinalTestWorkspaceProps) {
               </div>
             </div>
 
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
+            <div className="mt-5 grid grid-cols-1 gap-3 border-t border-slate-100 pt-5 sm:grid-cols-2">
+              <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                <p className="text-xs font-bold text-blue-950">칭찬 코멘트 1</p>
+                <p className="mt-1.5 text-sm text-slate-700">
+                  {gradingResult.praiseComment1}
+                </p>
+              </div>
+              <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
+                <p className="text-xs font-bold text-blue-950">칭찬 코멘트 2</p>
+                <p className="mt-1.5 text-sm text-slate-700">
+                  {gradingResult.praiseComment2}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-5">
               <p className="text-xs text-slate-600 sm:text-sm">
                 아래에서 문항별 정답, 선택한 답안, 해설을 확인하고 틀린 문제는
                 관련 챕터로 이동해 복습하세요.
@@ -455,7 +479,7 @@ export function FinalTestWorkspace({ lesson }: FinalTestWorkspaceProps) {
             aria-label="응시자 정보 및 풀이 진행률"
             className="rounded-2xl border border-slate-200 bg-white p-6"
           >
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
               <div>
                 <label
                   htmlFor="final-test-name"
@@ -494,6 +518,26 @@ export function FinalTestWorkspace({ lesson }: FinalTestWorkspaceProps) {
                   }}
                   placeholder="예: 20260001"
                   className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 font-mono text-sm text-slate-900 placeholder:font-sans placeholder:text-slate-400 focus:border-blue-600 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="final-test-department"
+                  className="block text-xs font-bold text-blue-950 sm:text-sm"
+                >
+                  학과 <span className="text-blue-600">*</span>
+                </label>
+                <input
+                  id="final-test-department"
+                  type="text"
+                  value={department}
+                  onChange={(e) => {
+                    setDepartment(e.target.value);
+                    setValidationError(null);
+                  }}
+                  placeholder="예: 컴퓨터공학과"
+                  className="mt-1.5 w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none"
                 />
               </div>
             </div>
@@ -626,6 +670,62 @@ export function FinalTestWorkspace({ lesson }: FinalTestWorkspaceProps) {
             })}
           </section>
 
+          {/* 칭찬 코멘트 2개 필수 입력 */}
+          <section
+            aria-label="칭찬 코멘트 입력"
+            className="rounded-2xl border border-slate-200 bg-white p-6"
+          >
+            <h2 className="text-sm font-bold text-blue-950 sm:text-base">
+              학습 소감 및 칭찬 코멘트 <span className="text-blue-600">*</span>
+            </h2>
+            <p className="mt-1 text-xs text-slate-500">
+              Function Lab 학습 과정에서 좋았던 점이나 스스로에게 전하는 칭찬
+              코멘트 2가지를 작성해 주세요.
+            </p>
+
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="final-test-praise-1"
+                  className="block text-xs font-bold text-blue-950 sm:text-sm"
+                >
+                  칭찬 코멘트 1 <span className="text-blue-600">*</span>
+                </label>
+                <textarea
+                  id="final-test-praise-1"
+                  rows={3}
+                  value={praiseComment1}
+                  onChange={(e) => {
+                    setPraiseComment1(e.target.value);
+                    setValidationError(null);
+                  }}
+                  placeholder="예: 함수의 호출과 반환값 흐름을 끝까지 차근차근 이해했습니다."
+                  className="mt-1.5 w-full resize-y rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="final-test-praise-2"
+                  className="block text-xs font-bold text-blue-950 sm:text-sm"
+                >
+                  칭찬 코멘트 2 <span className="text-blue-600">*</span>
+                </label>
+                <textarea
+                  id="final-test-praise-2"
+                  rows={3}
+                  value={praiseComment2}
+                  onChange={(e) => {
+                    setPraiseComment2(e.target.value);
+                    setValidationError(null);
+                  }}
+                  placeholder="예: 리스트와 딕셔너리 참조 개념까지 포기하지 않고 완주했습니다."
+                  className="mt-1.5 w-full resize-y rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none"
+                />
+              </div>
+            </div>
+          </section>
+
           {/* 제출 오류 / 누락 안내 및 제출 버튼 */}
           <section className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:p-6">
             {validationError && (
@@ -720,6 +820,12 @@ export function FinalTestWorkspace({ lesson }: FinalTestWorkspaceProps) {
                 <span className="text-slate-500">학번</span>
                 <span className="font-mono font-bold text-blue-950">
                   {studentId.trim()}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500">학과</span>
+                <span className="font-bold text-blue-950">
+                  {department.trim()}
                 </span>
               </div>
               <div className="flex justify-between">

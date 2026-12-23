@@ -28,8 +28,8 @@ export function BottomLessonNav({
 
   if (isOverview && firstLesson) {
     return (
-      <footer className="border-t border-slate-200 bg-white px-4 py-4 sm:px-8">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4">
+      <footer className="border-t border-slate-200 bg-white px-4 py-2.5 sm:px-6">
+        <div className="mx-auto flex max-w-[1340px] items-center justify-between gap-4">
           <span className="text-xs font-medium text-slate-500 sm:text-sm">
             학습 목차에서 원하는 챕터를 선택하거나 첫 챕터부터 시작하세요.
           </span>
@@ -50,8 +50,8 @@ export function BottomLessonNav({
   const isCompleted = completedSet.has(current.id);
 
   return (
-    <footer className="border-t border-slate-200 bg-white px-4 py-4 sm:px-8">
-      <div className="mx-auto flex max-w-6xl flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <footer className="border-t border-slate-200 bg-white px-4 py-2.5 sm:px-6">
+      <div className="mx-auto flex max-w-[1340px] flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center justify-between gap-3 sm:justify-start">
           {prev ? (
             <Link

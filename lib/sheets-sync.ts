@@ -24,11 +24,16 @@ function isValidChoiceArray(values: number[]): boolean {
  * SHEET_URL과 WRITE_KEY는 서버 환경변수에서만 읽으며 응답이나 로그에 노출하지 않습니다.
  */
 export async function saveResultToGoogleSheets(params: {
+  submittedAt: string;
   name: string;
   studentId: string;
+  department: string;
   correctAnswers: number[];
   selectedAnswers: number[];
+  questionScores: number[];
   finalScore: number;
+  praiseComment1: string;
+  praiseComment2: string;
 }): Promise<SheetsSaveResult> {
   const sheetUrl = process.env.SHEET_URL?.trim();
   const writeKey = process.env.WRITE_KEY?.trim();
@@ -55,11 +60,16 @@ export async function saveResultToGoogleSheets(params: {
 
   const payload: AppsScriptSubmitPayload = {
     writeKey,
+    submittedAt: params.submittedAt,
     name: params.name,
     studentId: String(params.studentId),
+    department: params.department,
     correctAnswers: params.correctAnswers,
     selectedAnswers: params.selectedAnswers,
+    questionScores: params.questionScores,
     finalScore: params.finalScore,
+    praiseComment1: params.praiseComment1,
+    praiseComment2: params.praiseComment2,
   };
 
   try {
